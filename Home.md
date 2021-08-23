@@ -10,7 +10,7 @@ GSoC program has been challenging as well as exciting for me. With the persisten
 
 My work has been uploaded to this github repo: https://github.com/veronia-iskandar/core-v-mcu/tree/AI-Accelerator 
 
-Following are some details about my contributions and the work stages throughout the project.
+Following are some details about my contributions, the work stages throughout the project, the communication with the OpenHW community, and future work.
 
 **1. Verification**
 
@@ -49,11 +49,13 @@ Next comes the debugging step again. Openocd is once more used to establish a co
 To resolve this issue, I looked into the definitions of the CSR registers. The CV32E40P processor contains its own CSRs which are required by the base RISC-V specification. The accelerator CSRs, however, were not included in the same register file, and thus not readable by privileged instructions. This decision was initially made to compartmentalise the accelerator and the processor core. However, to solve the Openocd connection issue, I modified the code to define vlenb along with the main processor CSRs and make its address available to Openocd. 
 Afterwards I set up gdb to debug elf files. At this point, pure C programs ran without issue while programs with assembly vector extensions instructions still did not perform correctly. An analysis of possible issues follows.
 
+**Impact on the wider OpenHW community
 
+One key insight that my project has provided the community is that the out-of-the-box experience of the Core-V MCU needed some improvement. My experience of difficulty setting up the debugging system has been an important factor in focusing attention on the SDK and usability of the CORE-V MCU project. In other words, it drew attention to the fact that it was difficult to set up Openocd and linker memory addresses with just the information provided on the Core-V MCU repo. To deal with this, we have documented all steps that we needed to get it working and put it up for testing by community members.   
 
 **What is coming up next?**
 
-Future work involves more robust testing of the accelerator to identify why vector instructions fails on FPGA although they work on Verilator. 
+I have agrred with my mentors that will continue working on this project after the end of GSoC as we would like to see some results. Future work involves more robust testing of the accelerator to identify why vector instructions fails on FPGA although they work on Verilator. 
 
 The first concern I had was clock timing. The complex features of the accelerator have been designed as a single-stage system with no pipeline. This is not a problem in Verilator, which has no concept of timing constraints. On a physical device however, the accelerator could be much slower than the CPU core, which has a four-stage pipeline. That said, the initial timing analysis while building the bitstream did pass the timing constraints and did not report any violations. A more detailed check of critical paths could be needed.
 
