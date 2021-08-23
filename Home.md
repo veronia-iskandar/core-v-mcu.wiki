@@ -2,7 +2,7 @@ Hello everyone! Now that the ten weeks of GSoC are almost done, I will share som
 
 **My Project**
 
-My project builds upon a previously-implemented joint project between Embecosm and Southampton university, which recently developed an open source ISA extension for a RISC-V core to accelerate neural network inference acceleration. A CV32E40P RISC-V core was extended with  an accelerator to handle vector instructions to speed up the inference of neural networks. This project saw great success, showing a 5-fold increase in performance on the TinyMLPerf benchmark.
+My project builds upon a previously-implemented joint project between Embecosm and Southampton University, which recently developed an open source ISA extension for a RISC-V core to accelerate neural network inference acceleration. A CV32E40P RISC-V core was extended with an accelerator to handle vector instructions to speed up the inference of neural networks. This project saw great success, showing a 5-fold increase in performance on the TinyMLPerf benchmark.
 
 The verification of the AI vector extensions project currently exists only as a Verilator model. This limits the measurement of performance to cycle counts, and does not provide insight to any impact on clock speed in actual silicon. Furthermore, the current project has no pipeline and restricts all operations to be “single cycle”. The aim is to tackle these issues, by bringing up the existing work on the Nexys A7 FPGA platform.
 
@@ -16,11 +16,11 @@ Following are some details about my contributions, the work stages throughout th
 
 I started this project by looking into the verification of the current design. The Southampton project had implemented self-checking test programs for the vector instructions, meaning they know which outputs to expect from the test cases and they report a pass or fail depending on the value they produced in reality. These test programs are written in a combination of C and assembly. 
 
-The inputs for the test cases were all hard-coded into the C code. I worked on extending the test cases to make them randomly generated. I wrote a  python script to generate test cases and edit the C code accordingly. It also computes the correct output for each case and inserts those into the C code. This allows a large number of cases to be run automatically for all tests. Functional and line coverage were checked using Verilator.
+The inputs for the test cases were all hard-coded into the C code. I worked on extending the test cases to make them randomly generated. I wrote a python script to generate test cases and edit the C code accordingly. It also computes the correct output for each case and inserts those into the C code. This allows a large number of cases to be run automatically for all tests. Functional and line coverage were checked using Verilator.
 
 As it turns out, all test cases at this stage passed without error. This still does not implicate that the design is bug-free. Verification of RTL to a high quality is an incredibly difficult process, often taking more than double the amount of effort as designing the RTL. Bugs can be hard to find and only apply to very specific cases, but can ruin the functionality of the design.
 
-**2. Core-v-mcu**
+**2. Core-V MCU**
 
 The next step in the project was to bring up the cv32e40p on FPGA. I started with investigating how to bring the core without the integration of the accelerator. For that, I used the OpenHW group core-v-mcu project.   The purpose of the core-v-mcu is to showcase the cv32e40p fully verified RISC-V core available from the Open Hardware Group. The cv32e40p core is connected to a representative set of peripherals such as UART, I2C master, I2C slave, QSPI master, CAMERA, SDIO, PWM, eFPGA with 4 math units. Using this repo, I built the bitstream for the Nexys-A7 board and downloaded it to the board.
 
@@ -51,11 +51,13 @@ Afterwards I set up gdb to debug elf files. At this point, pure C programs ran w
 
 **Impact on the wider OpenHW community
 
-One key insight that my project has provided the community is that the out-of-the-box experience of the Core-V MCU needed some improvement. My experience of difficulty setting up the debugging system has been an important factor in focusing attention on the SDK and usability of the CORE-V MCU project. In other words, it drew attention to the fact that it was difficult to set up Openocd and linker memory addresses with just the information provided on the Core-V MCU repo. To deal with this, we have documented all steps that we needed to get it working and put it up for testing by community members.   
+One key insight that my project has provided the community is that the out-of-the-box experience of the Core-V MCU needed some improvement. My experience of difficulty setting up the debugging system has been an important factor in focusing attention on the SDK and usability of the CORE-V MCU project. In other words, it drew attention to the fact that it was difficult to set up Openocd and linker memory addresses with just the information provided on the Core-V MCU repo. To deal with this, we have documented all steps that we needed to get it working and put it up for testing by community members. 
+
+As we have observed throughout my project, it is especially important to provide users with the means to easily connect with the FPGA and debug programs. This opens the way for useful contributions to the riscv core.      
 
 **What is coming up next?**
 
-I have agrred with my mentors that will continue working on this project after the end of GSoC as we would like to see some results. Future work involves more robust testing of the accelerator to identify why vector instructions fails on FPGA although they work on Verilator. 
+I have agreed with my mentors that we will continue working on this project after the end of GSoC as we would like to see some results. Future work involves more robust testing of the accelerator to identify why vector instructions fails on FPGA although they work on Verilator. 
 
 The first concern I had was clock timing. The complex features of the accelerator have been designed as a single-stage system with no pipeline. This is not a problem in Verilator, which has no concept of timing constraints. On a physical device however, the accelerator could be much slower than the CPU core, which has a four-stage pipeline. That said, the initial timing analysis while building the bitstream did pass the timing constraints and did not report any violations. A more detailed check of critical paths could be needed.
 
